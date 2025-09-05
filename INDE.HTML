@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>📚 Bookstore</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f4f4f9;
+      }
+      h1 {
+        color: #333;
+      }
+      .book {
+        background: white;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📚 Welcome to Bookstore</h1>
+
+    <button onclick="loadBooks()">Show Books</button>
+    <ul id="book-list"></ul>
+
+    <h2>Add a New Book</h2>
+    <form id="bookForm">
+      <input type="text" id="title" placeholder="Title" required />
+      <input type="text" id="author" placeholder="Author" required />
+      <input type="number" id="price" placeholder="Price" required />
+      <button type="submit">Add Book</button>
+    </form>
+
+    <script>
+      async function loadBooks() {
+        let response = await fetch("/api/books");
+        let data = await response.json();
+
+        let list = document.getElementById("book-list");
+        list.innerHTML = "";
+
+        data.forEach((book) => {
+          let li = document.createElement("li");
+          li.textContent = `${book.title} by ${book.author} - ₹${book.price}`;
+          list.appendChild(li);
+        });
+      }
+
+      document
+        .getElementById("bookForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const title = document.getElementById("title").value;
+          const author = document.getElementById("author").value;
+          const price = document.getElementById("price").value;
+
+          await fetch("/api/books", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, author, price }),
+          });
+
+          loadBooks();
+          e.target.reset();
+        });
+    </script>
+  </body>
+</html>
